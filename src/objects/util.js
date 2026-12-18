@@ -5,6 +5,10 @@ function isEmpty(value) {
     return (value === undefined || value === null || value === '');
 }
 
+function escapeSqlString(value) {
+    return String(value).replace(/'/g, "''");
+}
+
 function dir(urlFile) {
     return dirname(fileURLToPath(urlFile));
 }
@@ -15,6 +19,7 @@ function dirJoin(urlFile, joinPath) {
 
 export {
     isEmpty,
+    escapeSqlString,
     dir,
     dirJoin
 };
