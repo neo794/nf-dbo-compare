@@ -9,6 +9,10 @@ function escapeSqlString(value) {
     return String(value).replace(/'/g, "''");
 }
 
+function quoteIdentifier(value) {
+    return `"${String(value).replace(/"/g, '""')}"`;
+}
+
 function dir(urlFile) {
     return dirname(fileURLToPath(urlFile));
 }
@@ -20,6 +24,7 @@ function dirJoin(urlFile, joinPath) {
 export {
     isEmpty,
     escapeSqlString,
+    quoteIdentifier,
     dir,
     dirJoin
 };
