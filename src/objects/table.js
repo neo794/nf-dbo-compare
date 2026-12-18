@@ -3,7 +3,7 @@ import { readFile } from 'fs/promises';
 import modulePg from 'pg';
 const { Client } = modulePg;
 
-import { isEmpty, dirJoin, escapeSqlString } from './util.js';
+import { isEmpty, dirJoin, escapeSqlString, quoteIdentifier } from './util.js';
 import { Dbo } from '../dbo.js';
 
 // eslint-disable-next-line
@@ -304,8 +304,8 @@ function constraintExpr(constraint) {
  * @returns {string}
  */
 function addConstraint(constraint, simple = false) {
-    let script = `alter table ${constraint.tableName} add constraint ${constraint.name} ${simple ? constraint.definition : constraintExpr(constraint)};`;
-    if (constraint.comment) script += `comment on constraint ${constraint.name} on ${constraint.tableName} is '${escapeSqlString(constraint.comment)}'`;
+    let script = `alter table ${constraint.tableName} add constraint ${quoteIdentifier(constraint.name)} ${simple ? constraint.definition : constraintExpr(constraint)};`;
+    if (constraint.comment) script += `comment on constraint ${quoteIdentifier(constraint.name)} on ${constraint.tableName} is '${escapeSqlString(constraint.comment)}'`;
     return script;
 }
 
@@ -315,7 +315,7 @@ function addConstraint(constraint, simple = false) {
  * @returns {string}
  */
 function delConstraint(constraint) {
-    return `alter table ${constraint.tableName} drop constraint if exists ${constraint.name};`;
+    return `alter table ${constraint.tableName} drop constraint if exists ${quoteIdentifier(constraint.name)};`;
 }
 
 /**
@@ -328,7 +328,7 @@ function delConstraint(constraint) {
 function updConstraint(constraintNew, constraintOld, simple = false) {
     const table = constraintNew.tableName;
     if (constraintNew.type === constraintOld.type && constraintNew.type === 'p' && constraintNew.name !== constraintOld.name) {
-        return `alter table ${table} rename constraint ${constraintOld.name} to ${constraintNew.name};`;
+        return `alter table ${table} rename constraint ${quoteIdentifier(constraintOld.name)} to ${quoteIdentifier(constraintNew.name)};`;
     }
     return delConstraint(constraintOld) + addConstraint(constraintNew, simple);
 }
